@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Theater {
+  id           Int       @id @default(autoincrement())
+  name         String
+  basePrice    Float
+  maxCapacity  Int
+  screen       String
+  sound        String
+
+  slots        Slot[]
+  bookings     Booking[]
+}
+
+model Slot {
+  id        Int       @id @default(autoincrement())
+  time      String
+  status    String
+  theaterId Int
+
+  theater   Theater   @relation(fields: [theaterId], references: [id])
+  bookings  Booking[]
+}
+
+model AddOn {
+  id       Int        @id @default(autoincrement())
+  name     String
+  category String
+  options  Json
+
+  cartItems CartItem[]
+}
+
+model Booking {
+  id            Int        @id @default(autoincrement())
+  location      String
+  date          DateTime
+  guests        Int
+  name          String
+  phone         String
+  email         String
+  occasion      String
+  total         Float
+  paymentStatus String
+
+  theaterId Int
+  slotId    Int
+
+  theater Theater @relation(fields: [theaterId], references: [id])
+  slot    Slot    @relation(fields: [slotId], references: [id])
+
+  cartItems CartItem[]
+}
+
+model CartItem {
+  id         Int    @id @default(autoincrement())
+  bookingId  Int
+  addOnId    Int
+  optionName String
+  price      Float
+  quantity   Int
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  addOn   AddOn   @relation(fields: [addOnId], references: [id])
+}
